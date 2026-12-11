@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Java Quiz Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Welcome to Java Quiz!</h1>
+
+        <p>Test your knowledge with our multiple-choice quiz.</p>
+
+
+<div id="start-screen">
+    <h1>QUIZ WEBSITE</h1>
+
+    <h2>Welcome, Student!</h2>
+
+    <p>Test your knowledge and challenge yourself.</p>
+
+    <p>Enter your name below to get started.</p>
+
+    <input
+        type="text"
+        id="studentName"
+        placeholder="Enter your name"
+    >
+
+    <br><br>
+
+    <button id="startBtn">Start Quiz</button>
+
+    <p class="welcome-note">Best of luck!</p>
+</div>
+
+
+        <div id="quiz" style="display:none;"></div>
+
+<p id="timer">Time Left: 60 seconds</p>
+
+
+            <h2 id="question">Question will appear here</h2>
+
+            <div id="options"></div>
+
+            <button id="nextBtn">Next Question</button>
+
+        </div>
+
+        <div id="result" style="display:none;">
+            <h2>Quiz Completed!</h2>
+            <h3 id="score"></h3>
+            <div id="review"></div>
+            <button onclick="location.reload()">Try Again</button>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
