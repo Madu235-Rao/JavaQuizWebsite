@@ -14,48 +14,71 @@
 
         <p>Test your knowledge with our multiple-choice quiz.</p>
 
+        <!-- Start Screen -->
+        <div id="start-screen">
 
-<div id="start-screen">
-    <h1>QUIZ WEBSITE</h1>
+            <h1>QUIZ WEBSITE</h1>
 
-    <h2>Welcome, Student!</h2>
+            <h2>Welcome, Student!</h2>
 
-    <p>Test your knowledge and challenge yourself.</p>
+            <p>Test your knowledge and challenge yourself.</p>
 
-    <p>Enter your name below to get started.</p>
+            <p>Enter your name below to get started.</p>
 
-    <input
-        type="text"
-        id="studentName"
-        placeholder="Enter your name"
-    >
+            <input
+                type="text"
+                id="studentName"
+                placeholder="Enter your name"
+            >
 
-    <br><br>
+            <br><br>
 
-    <button id="startBtn">Start Quiz</button>
+            <button id="startBtn">Start Quiz</button>
 
-    <p class="welcome-note">Best of luck!</p>
-</div>
-
-
-        <div id="quiz" style="display:none;"></div>
-
-<p id="timer">Time Left: 60 seconds</p>
-
-
-            <h2 id="question">Question will appear here</h2>
-
-            <div id="options"></div>
-
-            <button id="nextBtn">Next Question</button>
+            <p class="welcome-note">Best of luck!</p>
 
         </div>
 
+        <!-- Quiz Section -->
+        <div id="quiz" style="display:none;">
+
+            <p id="timer">Time Left: 60 seconds</p>
+
+            <!-- Question Navigation -->
+            <h3>Question Navigation</h3>
+
+            <div id="questionNav"></div>
+
+            <!-- Question -->
+            <h2 id="question">Question will appear here</h2>
+
+            <!-- Options -->
+            <div id="options"></div>
+
+            <!-- Navigation Buttons -->
+            <div class="navigation-buttons">
+
+                <button id="prevBtn">Previous Question</button>
+
+                <button id="markLaterBtn">Mark for Later</button>
+
+                <button id="nextBtn">Next Question</button>
+
+            </div>
+
+        </div>
+
+        <!-- Result Section -->
         <div id="result" style="display:none;">
+
             <h2>Quiz Completed!</h2>
+
             <h3 id="score"></h3>
+
             <div id="review"></div>
+
             <button onclick="location.reload()">Try Again</button>
+
         </div>
 
     </div>

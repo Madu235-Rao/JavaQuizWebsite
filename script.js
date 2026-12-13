@@ -1,5 +1,4 @@
 
-
 const questions = [
     {
         question: "What is the capital of India?",
@@ -58,9 +57,21 @@ const questions = [
     }
 ];
 
-
 let currentQuestion = 0;
-let userAnswers = [];
+
+// Store answers for all questions
+let userAnswers = new Array(questions.length).fill("");
+
+// Store questions marked for later
+let markedQuestions = new Set();
+
+let studentName = "";
+let timeLeft = 60;
+let timerInterval;
+let isSubmitting = false;
+
+
+// Display the current question
 
 function displayQuestion() {
 
@@ -70,88 +81,246 @@ function displayQuestion() {
         (currentQuestion + 1) + ". " + q.question;
 
     const optionsDiv = document.getElementById("options");
+
     optionsDiv.innerHTML = "";
 
     q.options.forEach((option, index) => {
 
         const label = document.createElement("label");
+
         label.className = "option";
 
         const radio = document.createElement("input");
+
         radio.type = "radio";
         radio.name = "answer";
         radio.value = String.fromCharCode(65 + index);
 
+        // Restore previously selected answer
+        radio.checked = userAnswers[currentQuestion] === radio.value;
+
+        // Save answer immediately
+        radio.addEventListener("change", function() {
+
+            userAnswers[currentQuestion] = this.value;
+
+            updateQuestionNavigation();
+
+        });
+
         label.appendChild(radio);
+
         label.appendChild(
             document.createTextNode(" " + option)
         );
 
         optionsDiv.appendChild(label);
+
     });
+
+    document.getElementById("prevBtn").disabled =
+        currentQuestion === 0;
 
     document.getElementById("nextBtn").innerText =
         currentQuestion === questions.length - 1
         ? "Submit Quiz"
         : "Next Question";
+
+    document.getElementById("markLaterBtn").innerText =
+        markedQuestions.has(currentQuestion)
+        ? "Unmark for Later"
+        : "Mark for Later";
+
+    updateQuestionNavigation();
+
 }
+
+
+// Create question number buttons
+
+function updateQuestionNavigation() {
+
+    const nav = document.getElementById("questionNav");
+
+    nav.innerHTML = "";
+
+    questions.forEach((q, index) => {
+
+        const button = document.createElement("button");
+
+        button.innerText = index + 1;
+
+        button.className = "question-number";
+
+        if (userAnswers[index] !== "") {
+            button.classList.add("answered");
+        }
+
+        if (markedQuestions.has(index)) {
+            button.classList.add("marked");
+        }
+
+        if (index === currentQuestion) {
+            button.classList.add("current");
+        }
+
+        button.addEventListener("click", function() {
+
+            currentQuestion = index;
+
+            displayQuestion();
+
+        });
+
+        nav.appendChild(button);
+
+    });
+
+}
+
+
+// Previous Question
+
+document.getElementById("prevBtn").addEventListener(
+    "click", function() {
+
+        if (currentQuestion > 0) {
+
+            currentQuestion--;
+
+            displayQuestion();
+
+        }
+
+    }
+);
+
+
+// Next Question / Submit Quiz
+
 document.getElementById("nextBtn").addEventListener(
     "click", async function() {
 
-        const selected = document.querySelector(
-            'input[name="answer"]:checked'
-        );
-
-        if (!selected) {
-            alert("Please select an answer!");
-            return;
-        }
-
-        userAnswers[currentQuestion] = selected.value;
-
         if (currentQuestion < questions.length - 1) {
+
             currentQuestion++;
+
             displayQuestion();
+
         } else {
+
+            const unanswered = userAnswers.filter(
+                answer => answer === ""
+            ).length;
+
+            if (unanswered > 0) {
+
+                const confirmSubmit = confirm(
+                    "You have " + unanswered +
+                    " unanswered question(s). Do you want to submit?"
+                );
+
+                if (!confirmSubmit) {
+                    return;
+                }
+
+            }
+
             await submitQuiz();
+
         }
+
     }
 );
+
+
+// Mark Question for Later
+
+document.getElementById("markLaterBtn").addEventListener(
+    "click", function() {
+
+        if (markedQuestions.has(currentQuestion)) {
+
+            markedQuestions.delete(currentQuestion);
+
+        } else {
+
+            markedQuestions.add(currentQuestion);
+
+        }
+
+        // Move to next question if available
+        if (currentQuestion < questions.length - 1) {
+
+            currentQuestion++;
+
+        }
+
+        displayQuestion();
+
+    }
+);
+
+
+// Submit Quiz
+
 async function submitQuiz() {
+
+    if (isSubmitting) return;
+
+    isSubmitting = true;
+
+    document.getElementById("nextBtn").disabled = true;
+
     try {
+
         const response = await fetch("/submit", {
+
             method: "POST",
+
             headers: {
                 "Content-Type": "application/x-www-form-urlencoded"
             },
+
             body: "answers=" +
                 encodeURIComponent(userAnswers.join(","))
+
         });
 
         if (!response.ok) {
+
             throw new Error("Unable to calculate score");
+
         }
 
         const result = await response.json();
+
         clearInterval(timerInterval);
 
         document.getElementById("quiz").style.display = "none";
+
         document.getElementById("result").style.display = "block";
 
         document.getElementById("score").innerText =
-            studentName + ", Your Score: " + result.score + " / " + result.total;
+            studentName + ", Your Score: " +
+            result.score + " / " + result.total;
 
         const review = document.getElementById("review");
+
         review.innerHTML = "<h3>Answer Review</h3>";
 
         questions.forEach((q, index) => {
+
             const correct = result.details[index];
+
             const chosen = userAnswers[index];
 
             const yourAnswer = chosen
-    ? q.options[chosen.charCodeAt(0) - 65]
-    : "Not answered";
-            const correctAnswer = q.options[q.answer.charCodeAt(0) - 65];
+                ? q.options[chosen.charCodeAt(0) - 65]
+                : "Not answered";
+
+            const correctAnswer =
+                q.options[q.answer.charCodeAt(0) - 65];
 
             const item = document.createElement("p");
 
@@ -162,51 +331,78 @@ async function submitQuiz() {
                 " | " + (correct ? "Correct" : "Incorrect");
 
             item.style.color = correct ? "green" : "red";
+
             review.appendChild(item);
+
         });
 
     } catch (error) {
+
+        isSubmitting = false;
+
+        document.getElementById("nextBtn").disabled = false;
+
         alert("Error submitting quiz. Please try again.");
+
         console.error(error);
+
     }
+
 }
 
 
-let studentName = "";
-
-let timeLeft = 60;
-let timerInterval;
+// Timer Function
 
 function startTimer() {
-    timerInterval = setInterval(function() {
+
+    document.getElementById("timer").innerText =
+        "Time Left: " + timeLeft + " seconds";
+
+    timerInterval = setInterval(async function() {
+
         timeLeft--;
 
         document.getElementById("timer").innerText =
             "Time Left: " + timeLeft + " seconds";
 
         if (timeLeft <= 0) {
+
             clearInterval(timerInterval);
+
             alert("Time is up! Your quiz will be submitted.");
-            submitQuiz();
+
+            await submitQuiz();
+
         }
+
     }, 1000);
+
 }
 
 
-document.getElementById("startBtn").addEventListener("click", function() {
+// Start Quiz
 
-    studentName = document.getElementById("studentName").value.trim();
+document.getElementById("startBtn").addEventListener(
+    "click", function() {
 
-    if (studentName === "") {
-        alert("Please enter your name!");
-        return;
+        studentName =
+            document.getElementById("studentName").value.trim();
+
+        if (studentName === "") {
+
+            alert("Please enter your name!");
+
+            return;
+
+        }
+
+        document.getElementById("start-screen").style.display = "none";
+
+        document.getElementById("quiz").style.display = "block";
+
+        displayQuestion();
+
+        startTimer();
+
     }
-
-    document.getElementById("start-screen").style.display = "none";
-    document.getElementById("quiz").style.display = "block";
-
-displayQuestion();
-startTimer();
-});
-
-
+);
